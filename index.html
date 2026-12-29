@@ -1,0 +1,2197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cognitive Core — Reasoning in the core. Knowledge in cartridges.</title>
+  <meta name="description" content="Open-weight language models and a local runtime that separate general reasoning from mutable facts using swappable cartridges." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cogcore-org.github.io/" />
+  <meta property="og:title" content="Cognitive Core" />
+  <meta property="og:description" content="Reasoning in the core. Knowledge in cartridges. Open-weight models and local runtime for swappable document memory." />
+  <meta property="og:image" content="https://cogcore-org.github.io/og-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cognitive Core" />
+  <meta name="twitter:description" content="Reasoning in the core. Knowledge in cartridges." />
+  <meta name="twitter:image" content="https://cogcore-org.github.io/og-banner.png" />
+  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.s%7Bstroke:%23141413;fill:none%7D.f%7Bfill:%23141413%7D@media(prefers-color-scheme:dark)%7B.s%7Bstroke:%23F4F4F2%7D.f%7Bfill:%23F4F4F2%7D%7D%3C/style%3E%3Cpath class='s' d='M25.4 10.6A11 11 0 1 0 25.4 21.4' stroke-width='2.3' stroke-linecap='round'/%3E%3Crect class='f' x='23' y='13.5' width='5.2' height='5' rx='1.4'/%3E%3Ccircle class='f' cx='15.5' cy='16' r='3.5'/%3E%3C/svg%3E" />
+  <script>
+    try {
+      const saved = localStorage.getItem('cc-theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch (_) {}
+  </script>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-muted: #F2F0EA;
+      --ink: #141413;
+      --ink-soft: #3B3935;
+      --muted: #5C5852;
+      --line: #E4E1D9;
+      --line-hi: #CEC9BE;
+      --dot-grid: rgba(20, 20, 19, 0.08);
+      --accent: #1E40AF;
+      --accent-soft: rgba(30, 64, 175, 0.09);
+      --forest: #0F766E;
+      --forest-soft: rgba(15, 118, 110, 0.10);
+      --amber: #B45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --rose: #BE123C;
+      --rose-soft: rgba(190, 18, 60, 0.10);
+      --bar-base: #CFCBC1;
+      --code-bg: #151517;
+      --code-ink: #F4F4F2;
+      --code-muted: #9C9CA4;
+      --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px rgba(20, 20, 19, 0.05);
+      --shadow-md: 0 2px 6px rgba(20, 20, 19, 0.04), 0 22px 54px rgba(20, 20, 19, 0.09);
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --maxw: 1120px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111113;
+        --surface: #18181B;
+        --surface-muted: #202024;
+        --ink: #F4F4F2;
+        --ink-soft: #D4D4D8;
+        --muted: #A1A1AA;
+        --line: #27272B;
+        --line-hi: #3E3E44;
+        --dot-grid: rgba(255, 255, 255, 0.07);
+        --accent: #60A5FA;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --forest: #2DD4BF;
+        --forest-soft: rgba(45, 212, 191, 0.12);
+        --amber: #FBBF24;
+        --amber-soft: rgba(251, 191, 36, 0.13);
+        --rose: #FB7185;
+        --rose-soft: rgba(251, 113, 133, 0.13);
+        --bar-base: #3F3F46;
+        --code-bg: #0A0A0C;
+        --code-ink: #F4F4F2;
+        --code-muted: #8E8E96;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.32);
+        --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.48);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111113;
+      --surface: #18181B;
+      --surface-muted: #202024;
+      --ink: #F4F4F2;
+      --ink-soft: #D4D4D8;
+      --muted: #A1A1AA;
+      --line: #27272B;
+      --line-hi: #3E3E44;
+      --dot-grid: rgba(255, 255, 255, 0.07);
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --forest: #2DD4BF;
+      --forest-soft: rgba(45, 212, 191, 0.12);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.13);
+      --rose: #FB7185;
+      --rose-soft: rgba(251, 113, 133, 0.13);
+      --bar-base: #3F3F46;
+      --code-bg: #0A0A0C;
+      --code-ink: #F4F4F2;
+      --code-muted: #8E8E96;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.48);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+    /* Hero dot grid */
+    .hero-band {
+      position: relative;
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .hero-band::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent 62%, var(--bg) 100%);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .brand svg { width: 24px; height: 24px; color: var(--ink); display: block; }
+    .nav-right { display: flex; align-items: center; gap: 22px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .nav-links a { transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--ink); }
+    .theme-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      padding: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-btn:hover { border-color: var(--line-hi); color: var(--ink); }
+    .theme-btn svg { width: 15px; height: 15px; }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .icon-sun { display: block; }
+      :root:not([data-theme="light"]) .icon-moon { display: none; }
+    }
+    :root[data-theme="dark"] .icon-sun { display: block; }
+    :root[data-theme="dark"] .icon-moon { display: none; }
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 550;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 36px;
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line-hi);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--forest); }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(38px, 5.8vw, 66px);
+      line-height: 1.06;
+      letter-spacing: -0.028em;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .hero p.lead {
+      margin: 22px auto 0;
+      max-width: 620px;
+      font-size: clamp(16px, 1.8vw, 18.5px);
+      line-height: 1.62;
+      color: var(--muted);
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn-primary {
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 14.5px;
+      font-weight: 550;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.87; transform: translateY(-1px); }
+    .btn-secondary {
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--line-hi);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-secondary:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+    /* Synchronized 3-Act Architectural Stage */
+    .stage-shell {
+      margin: 26px auto 64px;
+      border: 1px solid var(--line-hi);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .phase-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .phase-btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .phase-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+    .phase-btn.active {
+      background: var(--surface);
+      border-color: var(--line-hi);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .phase-btn span.pnum {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-right: 5px;
+      font-weight: 600;
+    }
+    .play-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line-hi);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .play-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .stage-progress {
+      height: 2.5px;
+      width: 100%;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .stage-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--forest));
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px 16px;
+    }
+    .stage-col + .stage-col {
+      border-left: 1px solid var(--line);
+    }
+    .stage-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill-mini {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .pill-mini.warn { background: var(--rose-soft); color: var(--rose); }
+    .pill-mini.good { background: var(--forest-soft); color: var(--forest); }
+    .stage-col svg { display: block; width: 100%; height: auto; }
+    .stage-cap {
+      margin-top: 10px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 44px;
+    }
+    .stage-cap strong { color: var(--ink); font-weight: 600; }
+
+    /* Sections */
+    section.block { padding: 94px 0 0; }
+    .sec-head { max-width: 660px; margin-bottom: 38px; }
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(29px, 3.8vw, 42px);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .sec-head p {
+      margin: 14px 0 0;
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Motivation */
+    .beats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .beat {
+      padding: 26px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .beat-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .beat h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+    .beat p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+
+    .use-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .use-card {
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .use-card strong { display: block; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .use-card span { font-size: 13px; color: var(--muted); line-height: 1.45; display: block; }
+
+    /* Interactive Exact-Bezier 3-Way Query Tracer */
+    .tracer-shell {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .tracer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .seg button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .seg button:hover { color: var(--ink); }
+    .seg button.active { background: var(--ink); color: var(--bg); }
+    .query-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .q-btn {
+      cursor: pointer;
+      border: 1px solid var(--line-hi);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 9px;
+      transition: all 0.16s ease;
+    }
+    .q-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .q-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .replay-btn {
+      cursor: pointer;
+      border: 1px solid var(--line-hi);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      transition: all 0.16s ease;
+    }
+    .replay-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .tracer-stage { padding: 18px 20px 10px; }
+    .tracer-stage svg { display: block; width: 100%; height: auto; }
+    .lane { stroke: var(--line-hi); stroke-width: 1.8; fill: none; transition: stroke 0.25s ease; }
+    .lane.lit-mount { stroke: var(--forest); stroke-width: 2.4; }
+    .lane.lit-bypass { stroke: var(--accent); stroke-width: 2.4; }
+    .lane.lit-abstain { stroke: var(--amber); stroke-width: 2.4; }
+    .lane-node { transition: opacity 0.28s ease; }
+    .lane-node.dim { opacity: 0.38; }
+    .bay-slide { transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease; }
+    .tracer-out {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 24px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .out-q { font-size: 12.5px; color: var(--muted); }
+    .out-q strong { color: var(--ink); font-weight: 500; display: block; font-size: 14px; }
+    .out-a { font-family: var(--mono); font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .out-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .out-badge.mount { background: var(--forest-soft); color: var(--forest); }
+    .out-badge.bypass { background: var(--accent-soft); color: var(--accent); }
+    .out-badge.abstain { background: var(--amber-soft); color: var(--amber); }
+    .tracer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 24px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .run-note { margin: 12px 2px 0; font-size: 13.5px; color: var(--muted); }
+    .run-note code {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    /* Scaling Explorer + Disk-to-RAM Shard Pager */
+    .scale-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0 22px;
+    }
+    .step-btn {
+      cursor: pointer;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .step-btn:hover { border-color: var(--line-hi); color: var(--ink); }
+    .step-btn.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+    .scale-metric + .scale-metric { margin-top: 18px; }
+    .sm-top {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 13.5px; margin-bottom: 7px; gap: 10px;
+    }
+    .sm-top strong { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+    .track {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+    .fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fill.forest { background: var(--forest); }
+    .fill.rose { background: var(--rose); }
+    .fill.accent { background: var(--accent); }
+
+    /* Visual Disk-to-RAM Shard Matrix */
+    .pager-box {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+    }
+    .pager-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pager-head strong { color: var(--forest); font-weight: 600; }
+    .shard-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 22px;
+      align-items: center;
+    }
+    .shard-tile {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--line-hi) 80%, transparent);
+      border: 1px solid var(--line-hi);
+      transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .shard-tile.hot {
+      background: var(--forest);
+      border-color: var(--forest);
+      transform: scale(1.22);
+      box-shadow: 0 0 0 3px var(--forest-soft);
+    }
+    .ram-row { margin-top: 14px; }
+    .ram-top {
+      display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted);
+      font-family: var(--mono); margin-bottom: 6px;
+    }
+    .ram-top strong { color: var(--accent); }
+    .scale-stats {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .ss-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .ss-v { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 4px; }
+
+    /* Companion benchmark bars (scroll-animated) */
+    .bench-head { font-size: 15.5px; font-weight: 600; margin: 0 0 6px; }
+    .bench-sub { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+    .b-row + .b-row { margin-top: 20px; }
+    .b-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 7px; gap: 10px; }
+    .b-vals { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .b-vals strong { color: var(--ink); }
+    .b-track { position: relative; height: 9px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; }
+    .b-cc {
+      position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+      background: var(--accent); width: 0%;
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .b-base {
+      position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 999px;
+      background: var(--bar-base); width: 0%;
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+    .bench-legend {
+      display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 18px;
+    }
+    .bench-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .sw.cc { background: var(--accent); }
+    .sw.base { background: var(--bar-base); }
+    .report-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 20px;
+      font-size: 13.5px; font-weight: 550; color: var(--accent);
+      border-bottom: 1px solid transparent;
+    }
+    .report-link:hover { border-color: var(--accent); }
+
+    /* Models */
+    .models-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .model-card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+      padding: 26px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface); box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .model-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .model-tier {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px;
+    }
+    .model-name { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .model-desc { margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+    .model-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 15px; border-top: 1px solid var(--line);
+      font-size: 13px; font-weight: 500; color: var(--ink-soft);
+    }
+    .browse-all { margin-top: 20px; font-size: 14px; color: var(--muted); }
+    .browse-all a { color: var(--accent); }
+    .browse-all a:hover { text-decoration: underline; }
+
+    /* Quickstart */
+    .start-card {
+      border: 1px solid var(--line); border-radius: 16px;
+      background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .start-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .code-body {
+      background: var(--code-bg); color: var(--code-ink);
+      padding: 22px 24px; display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 16px; overflow-x: auto;
+    }
+    .code-body pre {
+      margin: 0; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; white-space: pre;
+    }
+    .code-body .c { color: var(--code-muted); }
+    .copy-btn {
+      flex-shrink: 0; cursor: pointer; padding: 7px 14px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);
+      color: #F4F4F2; font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .copy-btn.copied { border-color: #2DD4BF; color: #2DD4BF; }
+    .start-note { padding: 13px 24px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+
+    /* Footer */
+    footer { margin-top: 96px; border-top: 1px solid var(--line); }
+    .foot {
+      max-width: var(--maxw); margin: 0 auto; padding: 28px 28px 42px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; font-size: 13.5px; color: var(--muted);
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .fill, .b-cc, .b-base, .bay-slide, .shard-tile { transition: none !important; }
+    }
+
+    .format-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .fmt-card {
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .fmt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .fmt-head code {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .fmt-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .fmt-pill.ready { background: var(--forest-soft); color: var(--forest); }
+    .fmt-pill.preview { background: var(--amber-soft); color: var(--amber); }
+    .fmt-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    /* Visual Roadmap Timeline (Light & Dark Theme Native) */
+    .roadmap-shell {
+      position: relative;
+      padding: 26px 24px 24px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .roadmap-rail {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .roadmap-rail::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 12.5%;
+      right: 12.5%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px);
+      z-index: 0;
+    }
+    .roadmap-rail::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 12.5%;
+      width: 50%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, var(--forest) 0%, var(--accent) 55%, var(--amber) 100%);
+      border-radius: 999px;
+      z-index: 1;
+    }
+    .rm-node {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+    }
+    .rm-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      border: 2.5px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .rm-dot.shipped {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+    .rm-dot.current {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 6px var(--accent-soft);
+    }
+    .rm-dot.active {
+      border-color: var(--amber);
+      background: var(--surface);
+      box-shadow: 0 0 0 5px var(--amber-soft);
+    }
+    .rm-dot.active::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+    .rm-dot.planned {
+      border-color: #7c3aed;
+      background: var(--surface);
+    }
+    .next-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .next-card {
+      padding: 18px 18px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .next-card.is-current {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 4px 18px rgba(30, 64, 175, 0.08);
+    }
+    .rm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rm-ver {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .next-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .next-tag.shipped { background: var(--forest-soft); color: var(--forest); }
+    .next-tag.current { background: var(--accent-soft); color: var(--accent); }
+    .next-tag.active { background: var(--amber-soft); color: var(--amber); }
+    .next-tag.planned { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+    [data-theme="dark"] .next-tag.planned { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+    .next-card h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .next-card ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.2px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rm-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .next-card.is-current .rm-foot { color: var(--accent); }
+    .next-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 13.5px;
+      font-weight: 550;
+      color: var(--accent);
+      border-bottom: 1px solid transparent;
+    }
+    .next-link:hover { border-color: var(--accent); }
+    @media (max-width: 980px) {
+      .roadmap-rail { display: none; }
+      .next-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .stage-grid, .beats, .scale-grid, .models-grid, .format-strip { grid-template-columns: 1fr; }
+      .stage-col + .stage-col { border-left: none; border-top: 1px solid var(--line); }
+      .use-grid { grid-template-columns: 1fr 1fr; }
+      .tracer-out { grid-template-columns: 1fr; gap: 8px; }
+      .code-body { flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .next-strip { grid-template-columns: 1fr; }
+      .use-grid { grid-template-columns: 1fr; }
+      .step-bar { grid-template-columns: 1fr 1fr; }
+      .scale-stats { grid-template-columns: 1fr; }
+      .hero { padding: 50px 0 28px; }
+      section.block { padding-top: 68px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M25.4 10.6A11 11 0 1 0 25.4 21.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="23" y="13.5" width="5.2" height="5" rx="1.4" fill="currentColor"/>
+          <circle cx="15.5" cy="16" r="3.4" fill="currentColor"/>
+        </svg>
+        <span>Cognitive Core</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#why">Why</a>
+          <a href="#tracer">Recorded Run</a>
+          <a href="#scaling">Scaling</a>
+          <a href="#models">Models</a>
+          <a href="https://github.com/cogcore-org/cognitive-core">GitHub</a>
+          <a href="https://huggingface.co/cogcore">HuggingFace</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="nav-cta" href="#start">Install</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero + Synchronized 3-Act Architectural Stage -->
+    <div class="hero-band">
+      <div class="wrap hero-inner">
+        <section class="hero">
+          <div class="eyebrow"><span class="dot"></span>Open-Weight Research &middot; v1.2.0</div>
+          <h1>Reasoning in the core.<br/>Knowledge in cartridges.</h1>
+          <p class="lead">
+            Today&rsquo;s LLMs pack static trivia and reasoning into the same dense weights&mdash;so when your 24-hour internal SLA contradicts GDPR&rsquo;s statutory 72-hour rule, <strong>memorized priors</strong> fight back with overrides or false refusals. Cognitive Core prunes factual weight pathways to build compact, open-weight reasoning cores that follow the evidence you mount.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#start">Install &amp; Try Locally</a>
+            <a class="btn-secondary" href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf">Technical Report (PDF)</a>
+            <a class="btn-secondary" href="https://github.com/cogcore-org/cognitive-core">GitHub</a>
+            <a class="btn-secondary" href="https://huggingface.co/cogcore">HuggingFace</a>
+          </div>
+        </section>
+
+        <!-- Synchronized 3-Act Animation Stage -->
+        <div class="stage-shell" aria-label="Synchronized 3-act comparison between monolithic weights and Cognitive Core">
+          <div class="stage-bar">
+            <div class="phase-pills" role="tablist" aria-label="Animation phase">
+              <button class="phase-btn active" id="ph-0" onclick="jumpPhase(0)"><span class="pnum">01</span>2025 Baseline</button>
+              <button class="phase-btn" id="ph-1" onclick="jumpPhase(1)"><span class="pnum">02</span>2026 Amendment</button>
+              <button class="phase-btn" id="ph-2" onclick="jumpPhase(2)"><span class="pnum">03</span>Query &amp; Output</button>
+            </div>
+            <button class="play-btn" id="playToggle" onclick="togglePlay()">&#x275A;&#x275A; Pause</button>
+          </div>
+          <div class="stage-progress"><div class="stage-progress-fill" id="stageFill"></div></div>
+
+          <div class="stage-grid">
+            <!-- Left: Monolithic LLM -->
+            <div class="stage-col">
+              <div class="stage-col-head">
+                <span>Monolithic LLM</span>
+                <span class="pill-mini warn" id="monoStatus">Prior conflict</span>
+              </div>
+              <svg viewBox="0 0 480 218" role="img" aria-label="Monolithic LLM where incoming 2026 context collides with memorized parametric priors">
+                <!-- Input query pill (left) -->
+                <g id="monoQuery" opacity="0">
+                  <rect x="6" y="96" width="84" height="32" rx="16" fill="var(--surface-muted)" stroke="var(--line-hi)" stroke-width="1.3"/>
+                  <text x="48" y="116" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="ui-monospace, monospace" font-weight="600">window?</text>
+                </g>
+
+                <!-- Dense weights block -->
+                <rect x="104" y="42" width="268" height="140" rx="16" fill="var(--surface-muted)" stroke="var(--line-hi)" stroke-width="1.5"/>
+                <text x="238" y="64" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="ui-monospace, monospace" letter-spacing="0.8">ENTANGLED DENSE WEIGHTS</text>
+
+                <!-- Entangled edges -->
+                <g id="monoEdges" stroke="var(--line-hi)" stroke-width="1.3">
+                  <line x1="150" y1="96" x2="215" y2="122"/>
+                  <line x1="215" y1="122" x2="285" y2="96"/>
+                  <line x1="285" y1="96" x2="336" y2="132"/>
+                  <line x1="168" y1="150" x2="215" y2="122"/>
+                  <line x1="215" y1="122" x2="294" y2="152"/>
+                  <line x1="150" y1="96" x2="245" y2="158"/>
+                  <line x1="285" y1="96" x2="245" y2="158"/>
+                </g>
+
+                <!-- Expanding interference ripple -->
+                <circle id="monoRipple" cx="215" cy="122" r="12" fill="none" stroke="var(--rose)" stroke-width="2" opacity="0"/>
+
+                <!-- Nodes -->
+                <circle cx="150" cy="96" r="10" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/>
+                <circle id="monoStale" cx="215" cy="122" r="15" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.6"/>
+                <text x="215" y="126" text-anchor="middle" fill="var(--rose)" font-size="9.5" font-family="ui-monospace, monospace" font-weight="700">72h</text>
+                <circle id="monoNodeB" cx="285" cy="96" r="11" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/>
+                <circle cx="336" cy="132" r="9" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/>
+                <circle cx="168" cy="150" r="9" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/>
+                <circle cx="245" cy="158" r="9" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/>
+                <circle cx="294" cy="152" r="9" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/>
+
+                <!-- Incoming 2026 RAG context packet -->
+                <g id="monoUpdate" opacity="0" transform="translate(0, -14)">
+                  <rect x="158" y="10" width="160" height="24" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4"/>
+                  <text x="238" y="26" text-anchor="middle" fill="var(--amber)" font-size="10.0" font-family="ui-monospace, monospace" font-weight="600">CONTEXT: 2026 SLA = 24h</text>
+                </g>
+
+                <!-- Erratic pulse inside dense mesh -->
+                <path id="monoErratic" d="M90 112 L150 96 L215 122 L285 96 L245 158 L336 132 L386 112" fill="none" stroke="var(--rose)" stroke-width="1.8" stroke-dasharray="4 4" opacity="0"/>
+                <circle id="monoDot" cx="90" cy="112" r="5" fill="var(--rose)" opacity="0"/>
+
+                <!-- Output pill (right) -->
+                <g id="monoOut" opacity="0">
+                  <rect x="386" y="96" width="88" height="32" rx="16" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.4"/>
+                  <text x="430" y="116" text-anchor="middle" fill="var(--rose)" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700">72h / ??</text>
+                </g>
+
+                <text x="240" y="206" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace, monospace" id="monoLabel">GDPR prior (72h) sits inside weights</text>
+              </svg>
+              <div class="stage-cap" id="monoCap"><strong>Act 1 — Baseline:</strong> Base weights carry public statutory priors like GDPR&rsquo;s 72-hour breach rule alongside reasoning.</div>
+            </div>
+
+            <!-- Right: Cognitive Core -->
+            <div class="stage-col">
+              <div class="stage-col-head">
+                <span>Cognitive Core</span>
+                <span class="pill-mini good" id="ccStatus">Decoupled memory</span>
+              </div>
+              <svg viewBox="0 0 480 218" role="img" aria-label="Cognitive Core cleanly ejecting 2025.kvcart and snapping in 2026.kvcart beside a compact reasoning core">
+                <defs>
+                  <clipPath id="heroBayClip">
+                    <rect x="268" y="52" width="112" height="120" rx="12"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Input query pill -->
+                <g id="ccQuery" opacity="0">
+                  <rect x="4" y="96" width="76" height="32" rx="16" fill="var(--surface-muted)" stroke="var(--line-hi)" stroke-width="1.3"/>
+                  <text x="42" y="116" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="ui-monospace, monospace" font-weight="600">window?</text>
+                </g>
+
+                <!-- Clean bus path (exact curve sampled by JS) -->
+                <path id="ccBus" d="M80 112 H102 H222 H268" fill="none" stroke="var(--line-hi)" stroke-width="2"/>
+                <path id="ccBusOut" d="M380 112 H396" fill="none" stroke="var(--line-hi)" stroke-width="2"/>
+
+                <!-- Compact Core -->
+                <rect id="ccCoreBox" x="102" y="48" width="122" height="128" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="163" y="70" text-anchor="middle" fill="var(--accent)" font-size="10" font-family="ui-monospace, monospace" font-weight="600" letter-spacing="0.7">PRUNED CORE</text>
+                <!-- Brand core glyph -->
+                <g id="ccGlyph">
+                  <path d="M181 99A21 21 0 1 0 181 121" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="163" cy="110" r="6.5" fill="var(--accent)"/>
+                </g>
+                <text x="163" y="156" text-anchor="middle" fill="var(--muted)" font-size="10.5">Untouched weights</text>
+
+                <!-- Contact pins -->
+                <g id="ccPins" stroke="var(--line-hi)" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="256" y1="88" x2="266" y2="88"/>
+                  <line x1="256" y1="112" x2="266" y2="112"/>
+                  <line x1="256" y1="136" x2="266" y2="136"/>
+                </g>
+
+                <!-- Cartridge Bay frame -->
+                <rect id="ccBayFrame" x="268" y="52" width="112" height="120" rx="12" fill="var(--surface-muted)" stroke="var(--forest)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+                <!-- Clipped sliding cartridges -->
+                <g clip-path="url(#heroBayClip)">
+                  <g id="heroCart25" transform="translate(0, 0)">
+                    <rect x="278" y="70" width="92" height="84" rx="10" fill="var(--surface)" stroke="var(--line-hi)" stroke-width="1.5"/>
+                    <text x="324" y="96" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="ui-monospace, monospace" font-weight="600">.kvcart</text>
+                    <text x="324" y="116" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">Policy 2025</text>
+                    <text x="324" y="136" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace, monospace">72 hours</text>
+                  </g>
+                  <g id="heroCart26" transform="translate(0, -135)">
+                    <rect x="278" y="70" width="92" height="84" rx="10" fill="var(--forest-soft)" stroke="var(--forest)" stroke-width="1.6"/>
+                    <text x="324" y="96" text-anchor="middle" fill="var(--forest)" font-size="9.5" font-family="ui-monospace, monospace" font-weight="700">.kvcart</text>
+                    <text x="324" y="116" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">Policy 2026</text>
+                    <text x="324" y="136" text-anchor="middle" fill="var(--forest)" font-size="11" font-family="ui-monospace, monospace" font-weight="700">24 hours</text>
+                  </g>
+                </g>
+
+                <!-- Lock ring flash -->
+                <rect id="ccLockFlash" x="268" y="52" width="112" height="120" rx="12" fill="none" stroke="var(--forest)" stroke-width="2.6" opacity="0"/>
+
+                <!-- Clean comet dot -->
+                <circle id="ccDot" cx="80" cy="112" r="5" fill="var(--forest)" opacity="0"/>
+
+                <!-- Output pill -->
+                <g id="ccOut" opacity="0">
+                  <rect x="396" y="96" width="80" height="32" rx="16" fill="var(--forest-soft)" stroke="var(--forest)" stroke-width="1.5"/>
+                  <text x="436" y="116" text-anchor="middle" fill="var(--forest)" font-size="11" font-family="ui-monospace, monospace" font-weight="700">24 hours</text>
+                </g>
+
+                <text x="240" y="206" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace, monospace" id="ccLabel">2025.kvcart docked in cartridge bay (18 MB)</text>
+              </svg>
+              <div class="stage-cap" id="ccCap"><strong>Act 1 — Baseline:</strong> Core reasoning stays clean while 2025 rules sit inside a removable cartridge.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+
+      <!-- Why Decouple + Built For -->
+      <section id="why" class="block reveal">
+        <div class="sec-head">
+          <div class="kicker">Motivation</div>
+          <h2>Why weights shouldn&rsquo;t be a database.</h2>
+          <p>A reasoning engine and a filing cabinet change at completely different speeds. Treating them as one artifact forces compromises on accuracy, privacy, and cost.</p>
+        </div>
+
+        <div class="beats">
+          <div class="beat">
+            <div class="beat-num">01 &middot; STALE PRIORS</div>
+            <h3>Facts outdate faster than training</h3>
+            <p>Policies amend, contracts renew, and financial quarters close. Re-training weights to forget last year&rsquo;s clause is impractical for real teams.</p>
+          </div>
+          <div class="beat">
+            <div class="beat-num">02 &middot; ISOLATION</div>
+            <h3>Private corpora shouldn&rsquo;t blend</h3>
+            <p>Serving multiple clients or confidential repositories demands clean boundaries. Swappable cartridges keep each workspace isolated in memory.</p>
+          </div>
+          <div class="beat">
+            <div class="beat-num">03 &middot; HONESTY</div>
+            <h3>Absence should mean abstention</h3>
+            <p>Pruning static trivia and routing before memory makes missing evidence visible&mdash;returning a clear refusal instead of a confident guess.</p>
+          </div>
+        </div>
+
+        <div class="use-grid">
+          <div class="use-card">
+            <strong>Versioned Policies</strong>
+            <span>Replace 2025 rules with 2026 amendments with zero stale carryover.</span>
+          </div>
+          <div class="use-card">
+            <strong>Legal &amp; Financial Docs</strong>
+            <span>Ground answers in contracts and SEC filings with strict tenant separation.</span>
+          </div>
+          <div class="use-card">
+            <strong>Evidence Fact-Checking</strong>
+            <span>Verify claims against mounted sources&mdash;support, refute, or abstain.</span>
+          </div>
+          <div class="use-card">
+            <strong>Local Code &amp; MCP</strong>
+            <span>Keep private repos on-device behind a zero-telemetry CLI and MCP server.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exact-Bezier 60fps Animated 3-Way Query Tracer (Verbatim Recorded Run) -->
+      <section id="tracer" class="block reveal">
+        <div class="sec-head">
+          <div class="kicker">Recorded Run Replay</div>
+          <h2>Trace a query through the 3-way router.</h2>
+          <p>Click a recorded prompt or swap the mounted <code>.kvcart</code> shard to replay the exact signal path, latency, and verbatim output from a verified single-GPU benchmark trace.</p>
+        </div>
+
+        <div class="tracer-shell">
+          <div class="tracer-controls">
+            <div class="seg" role="tablist" aria-label="Cartridge bay">
+              <button id="bay-2025" class="active" onclick="swapBay('2025')">Mount 2025.kvcart</button>
+              <button id="bay-2026" onclick="swapBay('2026')">Eject &amp; Swap 2026.kvcart</button>
+            </div>
+            <div class="query-btns" role="group" aria-label="Recorded queries">
+              <button class="q-btn active" id="qb-policy" onclick="traceQuery('policy')">Breach window?</button>
+              <button class="q-btn" id="qb-math" onclick="traceQuery('math')">17 * 24</button>
+              <button class="q-btn" id="qb-miss" onclick="traceQuery('miss')">2030 bowling winner?</button>
+              <button class="replay-btn" onclick="updateTracer()" title="Replay trace animation">&#x21BB; Replay</button>
+            </div>
+          </div>
+
+          <div class="tracer-stage">
+            <svg id="tracerSvg" viewBox="0 0 960 250" role="img" aria-label="Exact-Bezier animated 3-way router schematic replaying recorded query routes">
+              <defs>
+                <clipPath id="tracerBayClip">
+                  <rect x="575" y="90" width="365" height="70" rx="12"/>
+                </clipPath>
+              </defs>
+
+              <!-- Exact paths sampled by getPointAtLength() -->
+              <path id="pathIn" class="lane" d="M170 125 H265"/>
+              <path id="pathBypass" class="lane" d="M445 125 C510 125, 510 46, 575 46"/>
+              <path id="pathMount" class="lane" d="M445 125 H575"/>
+              <path id="pathAbstain" class="lane" d="M445 125 C510 125, 510 204, 575 204"/>
+
+              <!-- Input Node -->
+              <rect x="20" y="92" width="150" height="66" rx="12" fill="var(--surface-muted)" stroke="var(--line-hi)" stroke-width="1.4"/>
+              <text x="95" y="121" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600" letter-spacing="1">INPUT</text>
+              <text x="95" y="140" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="600">User Query</text>
+
+              <!-- Router ripple + Node -->
+              <rect id="routerRipple" x="265" y="82" width="180" height="86" rx="14" fill="none" stroke="var(--accent)" stroke-width="2.2" opacity="0"/>
+              <rect x="265" y="82" width="180" height="86" rx="14" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+              <text x="355" y="114" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600" letter-spacing="1">0.1 MS GATE</text>
+              <text x="355" y="135" text-anchor="middle" fill="var(--ink)" font-size="14.5" font-weight="600">3-Way Router</text>
+              <text id="routerSub" x="355" y="153" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, monospace">0.144 ms</text>
+
+              <!-- Target arrival ripple -->
+              <rect id="targetRipple" x="575" y="90" width="365" height="70" rx="12" fill="none" stroke="var(--forest)" stroke-width="2.4" opacity="0"/>
+
+              <!-- Bypass Lane -->
+              <g id="nodeBypass" class="lane-node">
+                <rect x="575" y="16" width="365" height="60" rx="12" fill="var(--surface)" stroke="var(--line-hi)" stroke-width="1.4"/>
+                <circle cx="603" cy="46" r="5" fill="var(--accent)"/>
+                <text x="620" y="42" fill="var(--ink)" font-size="13.5" font-weight="600">Pure Reasoning Bypass</text>
+                <text x="620" y="60" fill="var(--muted)" font-size="12">Direct core compute &mdash; 0 ms retrieval</text>
+              </g>
+
+              <!-- Clipped Cartridge Bay Lane -->
+              <g id="nodeMount" class="lane-node">
+                <rect x="575" y="90" width="365" height="70" rx="12" fill="var(--forest-soft)" stroke="var(--forest)" stroke-width="1.5"/>
+                <g clip-path="url(#tracerBayClip)">
+                  <g id="bayVisual" class="bay-slide">
+                    <circle cx="603" cy="125" r="5" fill="var(--forest)"/>
+                    <text id="bayTitle" x="620" y="120" fill="var(--ink)" font-size="13.5" font-weight="600">security_policy_2025.kvcart</text>
+                    <text id="baySub" x="620" y="140" fill="var(--muted)" font-size="12" font-family="ui-monospace, monospace">18.0 MB resident &middot; evictions: 0</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Abstain Lane -->
+              <g id="nodeAbstain" class="lane-node">
+                <rect x="575" y="174" width="365" height="60" rx="12" fill="var(--surface)" stroke="var(--line-hi)" stroke-width="1.4"/>
+                <circle cx="603" cy="204" r="5" fill="var(--amber)"/>
+                <text x="620" y="200" fill="var(--ink)" font-size="13.5" font-weight="600">Strict Abstention Gate</text>
+                <text x="620" y="218" fill="var(--muted)" font-size="12">Pre-LLM router gate &mdash; 0 ms (no shard match)</text>
+              </g>
+
+              <!-- 6-dot Comet Trail (5 fading trail + 1 bright head) -->
+              <g id="cometGroup" opacity="0">
+                <circle id="ct5" r="2.2" opacity="0.16"/>
+                <circle id="ct4" r="2.9" opacity="0.28"/>
+                <circle id="ct3" r="3.6" opacity="0.42"/>
+                <circle id="ct2" r="4.3" opacity="0.60"/>
+                <circle id="ct1" r="5.0" opacity="0.80"/>
+                <circle id="ct0" r="6.2" opacity="1"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="tracer-out">
+            <div class="out-q">Recorded query<strong id="outQ">What is the security breach notification window?</strong></div>
+            <div class="out-a" id="outA">&ldquo;72 hours&rdquo;</div>
+            <div><span id="outBadge" class="out-badge mount">MOUNT_KV_SHARDS</span></div>
+          </div>
+          <div class="tracer-meta">
+            <span id="metaLeft">CogCore-1.2-3.5B &middot; Single GPU &middot; Recorded Trace</span>
+            <span id="metaRight">fetch: 10.25 ms &middot; TTFT: 36.17 ms &middot; router: 0.144 ms</span>
+          </div>
+        </div>
+        <p class="run-note">
+          Recorded trace replay&mdash;no model runs in your browser. Run <code>cogcore demo</code> locally to test cartridge hot-swapping interactively on your own files.
+        </p>
+      </section>
+
+      <!-- Interactive Scaling Explorer + Visual Disk-to-RAM Shard Pager -->
+      <section id="scaling" class="block reveal">
+        <div class="sec-head">
+          <div class="kicker">Verified Scaling &amp; Faithfulness</div>
+          <h2>From 30 to 1,000 facts under 96 MB of RAM.</h2>
+          <p>Step through knowledge-base size to watch disk shards grow from 3 to 100 while resident memory stays locked at 1 active shard (28&ndash;36 MB).</p>
+        </div>
+
+        <div class="scale-grid">
+          <div class="panel">
+            <div style="font-size:15px; font-weight:600; color:var(--ink);">Modular KV Scaling Explorer</div>
+            <div class="step-bar" role="group" aria-label="Knowledge base size">
+              <button class="step-btn" id="sc-30" onclick="selectScale(30)">N = 30</button>
+              <button class="step-btn" id="sc-100" onclick="selectScale(100)">N = 100</button>
+              <button class="step-btn" id="sc-300" onclick="selectScale(300)">N = 300</button>
+              <button class="step-btn active" id="sc-1000" onclick="selectScale(1000)">N = 1,000</button>
+            </div>
+
+            <div class="scale-metric">
+              <div class="sm-top">
+                <span>Modular <code>.kvcart</code> (10 facts/shard)</span>
+                <strong id="scModVal">97.5%&ndash;100.0%</strong>
+              </div>
+              <div class="track"><div class="fill forest" id="scModBar" style="width:99%"></div></div>
+            </div>
+
+            <div class="scale-metric">
+              <div class="sm-top">
+                <span>Single-shard monolithic KV (128 tok)</span>
+                <strong id="scMonoVal">3.3% (by N=300)</strong>
+              </div>
+              <div class="track"><div class="fill rose" id="scMonoBar" style="width:3.3%"></div></div>
+            </div>
+
+            <div class="pager-box">
+              <div class="pager-head">
+                <span>Disk Catalog: <span id="pagerDisk">100 shards</span></span>
+                <strong>1 active shard paged into RAM</strong>
+              </div>
+              <div class="shard-grid" id="shardGrid" aria-label="Visual shard tiles on disk"></div>
+              <div class="ram-row">
+                <div class="ram-top">
+                  <span>Resident RAM (cap: 96 MB)</span>
+                  <strong id="scRamVal">28&ndash;36 MB</strong>
+                </div>
+                <div class="track"><div class="fill accent" id="scRamBar" style="width:35%"></div></div>
+              </div>
+            </div>
+
+            <div class="scale-stats">
+              <div><div class="ss-k">Disk Shards</div><div class="ss-v" id="scShards">100 shards</div></div>
+              <div><div class="ss-k">Mean Fetch</div><div class="ss-v" id="scFetch">15.5&ndash;22.4 ms</div></div>
+              <div><div class="ss-k">Leak / Bleed</div><div class="ss-v" id="scLeak" style="color:var(--forest);">0.0% / 0.0%</div></div>
+            </div>
+          </div>
+
+          <div class="panel" id="benchPanel" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3 class="bench-head">Code-Protected Frontier vs. Matched 9B Dense Control</h3>
+              <p class="bench-sub">CogCore-1.2 (7.9B, &minus;1.0B params) vs. equal-budget fine-tuned 9B parent checkpoint.</p>
+
+              <div class="b-row">
+                <div class="b-top"><span>MATH-500@1024 (n=200, &minus;0.5 pp tied)</span><span class="b-vals"><strong>74.0%</strong> vs 74.5%</span></div>
+                <div class="b-track"><div class="b-cc" data-w="74.0%"></div><div class="b-base" data-w="74.5%"></div></div>
+              </div>
+              <div class="b-row">
+                <div class="b-top"><span>ConFiQA counterfactual adherence (n=1,200, +7.5 pp)</span><span class="b-vals"><strong>69.5%</strong> vs 62.0%</span></div>
+                <div class="b-track"><div class="b-cc" data-w="69.5%"></div><div class="b-base" data-w="62.0%"></div></div>
+              </div>
+              <div class="b-row">
+                <div class="b-top"><span>ClashEval-Clean (n=300, +2.0 pp)</span><span class="b-vals"><strong>70.7%</strong> vs 68.7%</span></div>
+                <div class="b-track"><div class="b-cc" data-w="70.7%"></div><div class="b-base" data-w="68.7%"></div></div>
+              </div>
+              <div class="b-row">
+                <div class="b-top"><span>Sufficiency probe recall @ &le;5% FA (n=300)</span><span class="b-vals"><strong>71.3%</strong> (0.921 AUROC)</span></div>
+                <div class="b-track"><div class="b-cc" data-w="71.3%"></div><div class="b-base" data-w="16.0%"></div></div>
+              </div>
+
+              <div class="bench-legend">
+                <span><i class="sw cc"></i>Cognitive Core 1.2 (7.9B)</span>
+                <span><i class="sw base"></i>9B Dense Control / Raw</span>
+              </div>
+            </div>
+
+            <div>
+              <a class="report-link" href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf">Read v1.2 Technical Report (PDF) &#x2192;</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Models -->
+      <section id="models" class="block reveal">
+        <div class="sec-head">
+          <div class="kicker">Open Weights</div>
+          <h2>Choose a checkpoint.</h2>
+          <p>Standard drop-in weights with no custom loader code required.</p>
+        </div>
+
+        <div class="models-grid">
+          <a class="model-card" href="https://huggingface.co/cogcore/CogCore-1.2-7.9B-Qwen3.5">
+            <div>
+              <div class="model-tier">Server Flagship &middot; v1.2</div>
+              <div class="model-name">CogCore 1.2 &middot; 7.9B</div>
+              <p class="model-desc">74.0% MATH-500 (tied w/ Dense 9B), +7.5 pp ConFiQA (n=1,200), 82.2% SciFact (100% FAE), 2.3x faster p95, and bundled &lt;1 ms linear probes.</p>
+            </div>
+            <div class="model-foot"><span>BF16 &middot; NF4 &middot; vLLM</span><span>&#x2192;</span></div>
+          </a>
+
+          <a class="model-card" href="https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3">
+            <div>
+              <div class="model-tier">Laptop &middot; v1.2</div>
+              <div class="model-name">CogCore 1.2 &middot; 3.5B</div>
+              <p class="model-desc">Bundled 2.08 GiB Q4_K_M GGUF with 72.6% S_swap (3-seed), 4.0% false refusal, 83.8% GSM8K, 56.8% MBPP, 92.0% tool calling, and &lt;1 ms probes.</p>
+            </div>
+            <div class="model-foot"><span>2.08 GiB GGUF</span><span>&#x2192;</span></div>
+          </a>
+
+          <a class="model-card" href="https://huggingface.co/cogcore/CogCore-1.0-9B-Qwen3.5-Truth">
+            <div>
+              <div class="model-tier">Dense Control &middot; v1.0</div>
+              <div class="model-name">CogCore 1.0 &middot; 9B Truth</div>
+              <p class="model-desc">Unpruned dense reference peaking unseen ConFiQA adherence (78.5%, 2.7% override), 78.7% RAGTruth F1, and 94% GSM8K.</p>
+            </div>
+            <div class="model-foot"><span>BF16 &middot; NF4 &middot; vLLM</span><span>&#x2192;</span></div>
+          </a>
+        </div>
+
+        <p class="browse-all">
+          <a href="https://huggingface.co/cogcore">Browse all 6 checkpoints on HuggingFace &#x2192;</a>
+        </p>
+      </section>
+
+      <!-- Actually Usable Quickstart -->
+      <section id="start" class="block reveal">
+        <div class="sec-head">
+          <div class="kicker">Quickstart</div>
+          <h2>Install and run locally.</h2>
+          <p>Run the quantized checkpoint straight in Ollama, or install the pure-Python cartridge CLI for your own local documents and MCP tools.</p>
+        </div>
+
+        <div class="format-strip" aria-label="Cartridge format comparison">
+          <div class="fmt-card">
+            <div class="fmt-head">
+              <code>.cartridge</code>
+              <span class="fmt-pill ready">Ready Now</span>
+            </div>
+            <p>Portable SQLite FTS5 RAG store. Pure Python 3.10+ (&lt;5 MB, zero PyTorch). Works with Ollama, vLLM, OpenAI proxy, and MCP.</p>
+          </div>
+          <div class="fmt-card">
+            <div class="fmt-head">
+              <code>.kvcart</code>
+              <span class="fmt-pill preview">Research Preview</span>
+            </div>
+            <p>Disk-paged modular KV shards (&le;96 MB RAM cap). Requires <code>cogcore[kv]</code> (PyTorch + Transformers, CUDA recommended).</p>
+          </div>
+        </div>
+
+        <div class="start-card">
+          <div class="start-head">
+            <div class="seg" role="tablist" aria-label="Install method">
+              <button id="qs-ollama" class="active" onclick="showQs('ollama')">Run Model Locally (Ollama)</button>
+              <button id="qs-cli" onclick="showQs('cli')">Local Runtime &amp; CLI</button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="qsCode"></pre>
+            <button class="copy-btn" id="copyBtn" onclick="copyQs()">Copy</button>
+          </div>
+          <div class="start-note" id="qsNote"></div>
+        </div>
+      </section>
+
+      <!-- Visual Research & Release Roadmap -->
+      <section id="next" class="block reveal">
+        <div class="sec-head" style="margin-bottom:26px;">
+          <div class="kicker">Roadmap</div>
+          <h2>From compact cores to native Core&harr;Memory.</h2>
+          <p>Every milestone ships with open weights, clean-room controls, honest limitations, and a full Technical Report PDF.</p>
+        </div>
+
+        <div class="roadmap-shell">
+          <div class="roadmap-rail" aria-hidden="true">
+            <div class="rm-node"><div class="rm-dot shipped">&#x2713;</div></div>
+            <div class="rm-node"><div class="rm-dot current">&#x2713;</div></div>
+            <div class="rm-node"><div class="rm-dot active"></div></div>
+            <div class="rm-node"><div class="rm-dot planned"></div></div>
+          </div>
+
+          <div class="next-strip">
+            <div class="next-card">
+              <div class="rm-head">
+                <span class="rm-ver">v1.0&ndash;v1.1</span>
+                <span class="next-tag shipped">Shipped</span>
+              </div>
+              <h3>Foundational &amp; Clean-Room Cores</h3>
+              <ul>
+                <li>6 Apache-2.0 models, CLI, OpenAI proxy &amp; MCP server</li>
+                <li>50&ndash;58% recall sweet spot &amp; paired-control grounding</li>
+                <li>80.1% CONFLICT: detect &middot; 100% SciFact FAE flip</li>
+              </ul>
+              <div class="rm-foot">v1.0 (10p) &amp; v1.1 (21p) Report PDFs</div>
+            </div>
+
+            <div class="next-card is-current">
+              <div class="rm-head">
+                <span class="rm-ver">v1.2</span>
+                <span class="next-tag current">Current</span>
+              </div>
+              <h3>Code-Protected Frontier &amp; &lt;1 ms Probes</h3>
+              <ul>
+                <li>3-family proof (Qwen, SmolLM3 &amp; GQA) vs. Martra 2025</li>
+                <li>MATH-500 tied (&minus;0.5 pp) &amp; +7.5 pp ConFiQA (n=1,200)</li>
+                <li>29&ndash;46 KB probes (0.802&ndash;0.886 zero-cue) &amp; benchmarks/</li>
+              </ul>
+              <div class="rm-foot">9-page v1.2 Technical Report PDF</div>
+            </div>
+
+            <div class="next-card">
+              <div class="rm-head">
+                <span class="rm-ver">v1.3</span>
+                <span class="next-tag active">Next</span>
+              </div>
+              <h3>Scale Gate (&gt;10B) &amp; Auto-&alpha;</h3>
+              <ul>
+                <li>Qwen3-14B (12.6B) scale validation (&gt;10B)</li>
+                <li>Post-heal adaptive &alpha; calibration (50&ndash;58% CB)</li>
+                <li>Multi-domain implicit-authority probe suites</li>
+              </ul>
+              <div class="rm-foot">Next research milestone</div>
+            </div>
+
+            <div class="next-card">
+              <div class="rm-head">
+                <span class="rm-ver">v2.x</span>
+                <span class="next-tag planned">Planned</span>
+              </div>
+              <h3>Native Core&harr;Memory Engine</h3>
+              <ul>
+                <li>Production prefix-KV .kvcart in vLLM &amp; local runtimes</li>
+                <li>Jointly trained conditional-memory adapters</li>
+                <li>Dynamic multi-cartridge policy composition</li>
+              </ul>
+              <div class="rm-foot">Next-gen architecture target</div>
+            </div>
+          </div>
+        </div>
+
+        <a class="next-link" href="https://github.com/cogcore-org/cognitive-core/blob/main/ROADMAP.md">View full roadmap &amp; milestone criteria on GitHub &#x2192;</a>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <span>Cognitive Core &middot; 2026</span>
+      <div class="foot-links">
+        <a href="https://github.com/cogcore-org/cognitive-core">GitHub</a>
+        <a href="https://huggingface.co/cogcore">HuggingFace</a>
+        <a href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf">Technical Report</a>
+        <a href="https://github.com/cogcore-org/cognitive-core/tree/main/examples">Examples</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const cur = root.getAttribute('data-theme');
+      const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (sysDark ? 'light' : 'dark');
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('cc-theme', next); } catch (_) {}
+    }
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    /* ================================================================
+       1. Synchronized 3-Act Hero Stage (60fps requestAnimationFrame)
+       ================================================================ */
+    const PHASE_DUR = 3200; // ms per act
+    let stagePlaying = !REDUCED;
+    let stageElapsed = REDUCED ? PHASE_DUR * 2.5 : 0;
+    let lastTs = null;
+    let curPhase = -1;
+
+    const PHASE_COPY = [
+      {
+        monoStatus: 'Prior conflict', ccStatus: 'Decoupled memory',
+        monoLabel: 'GDPR prior (72h) sits inside weights',
+        ccLabel: '2025.kvcart docked in cartridge bay (18 MB)',
+        monoCap: '<strong>Act 1 — Baseline:</strong> Base weights carry public statutory priors like GDPR&rsquo;s 72-hour breach rule alongside reasoning.',
+        ccCap: '<strong>Act 1 — Baseline:</strong> Core reasoning stays clean while 2025 rules sit inside a removable cartridge.'
+      },
+      {
+        monoStatus: 'Prior conflict', ccStatus: 'Atomic swap',
+        monoLabel: '2026 SLA (24h) collides with GDPR prior (72h)',
+        ccLabel: '2025.kvcart ejected · 2026.kvcart locked in',
+        monoCap: '<strong>Act 2 — 2026 Amendment:</strong> A stricter 24-hour internal SLA supplied in context collides with the memorized 72-hour public prior.',
+        ccCap: '<strong>Act 2 — 2026 Amendment:</strong> Old cartridge ejects cleanly and 2026 snaps into place—core weights stay untouched.'
+      },
+      {
+        monoStatus: 'Override risk', ccStatus: 'Clean grounding',
+        monoLabel: 'Erratic path · conflicted output (72h / ??)',
+        ccLabel: 'Clean bus read · exact output: 24 hours',
+        monoCap: '<strong>Act 3 — Query &amp; Output:</strong> The query fights the statutory prior and risks overriding the local 24-hour SLA with 72 hours.',
+        ccCap: '<strong>Act 3 — Query &amp; Output:</strong> Signal reads 2026.kvcart directly and exits cleanly with <strong>24 hours</strong>.'
+      }
+    ];
+
+    function applyPhaseUI(idx) {
+      if (idx === curPhase) return;
+      curPhase = idx;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById('ph-' + i).classList.toggle('active', i === idx);
+      }
+      const c = PHASE_COPY[idx];
+      document.getElementById('monoStatus').textContent = c.monoStatus;
+      document.getElementById('ccStatus').textContent = c.ccStatus;
+      document.getElementById('monoLabel').textContent = c.monoLabel;
+      document.getElementById('ccLabel').textContent = c.ccLabel;
+      document.getElementById('monoCap').innerHTML = c.monoCap;
+      document.getElementById('ccCap').innerHTML = c.ccCap;
+    }
+
+    function renderStage(ms) {
+      const total = PHASE_DUR * 3;
+      const t = ((ms % total) + total) % total;
+      const phase = Math.floor(t / PHASE_DUR);
+      const p = (t % PHASE_DUR) / PHASE_DUR;
+      applyPhaseUI(phase);
+
+      document.getElementById('stageFill').style.width = ((t / total) * 100).toFixed(2) + '%';
+
+      const monoUpd = document.getElementById('monoUpdate');
+      const monoRip = document.getElementById('monoRipple');
+      const monoQ = document.getElementById('monoQuery');
+      const monoOut = document.getElementById('monoOut');
+      const monoErr = document.getElementById('monoErratic');
+      const monoDot = document.getElementById('monoDot');
+      const monoStale = document.getElementById('monoStale');
+
+      const c25 = document.getElementById('heroCart25');
+      const c26 = document.getElementById('heroCart26');
+      const lock = document.getElementById('ccLockFlash');
+      const pins = document.getElementById('ccPins');
+      const ccQ = document.getElementById('ccQuery');
+      const ccOut = document.getElementById('ccOut');
+      const ccDot = document.getElementById('ccDot');
+      const ccBus = document.getElementById('ccBus');
+      const ccBusOut = document.getElementById('ccBusOut');
+
+      if (phase === 0) {
+        monoUpd.setAttribute('opacity', '0');
+        monoRip.setAttribute('opacity', '0');
+        monoQ.setAttribute('opacity', '0');
+        monoOut.setAttribute('opacity', '0');
+        monoErr.setAttribute('opacity', '0');
+        monoDot.setAttribute('opacity', '0');
+        monoStale.setAttribute('fill', 'var(--rose-soft)');
+
+        c25.setAttribute('transform', 'translate(0, 0)');
+        c26.setAttribute('transform', 'translate(0, -135)');
+        lock.setAttribute('opacity', '0');
+        pins.setAttribute('stroke', 'var(--line-hi)');
+        ccQ.setAttribute('opacity', '0');
+        ccOut.setAttribute('opacity', '0');
+        ccDot.setAttribute('opacity', '0');
+        ccBus.setAttribute('stroke', 'var(--line-hi)');
+        ccBusOut.setAttribute('stroke', 'var(--line-hi)');
+      } else if (phase === 1) {
+        // Monolithic: 2026 packet drops into the mesh and triggers collision ripple
+        const drop = easeOutCubic(clamp01(p / 0.42));
+        const yOff = -14 + drop * 84;
+        const fade = p < 0.55 ? clamp01(p / 0.15) : Math.max(0, 1 - (p - 0.55) / 0.25);
+        monoUpd.setAttribute('transform', 'translate(0,' + yOff.toFixed(1) + ')');
+        monoUpd.setAttribute('opacity', fade.toFixed(2));
+        const rp = clamp01((p - 0.36) / 0.45);
+        monoRip.setAttribute('r', (14 + rp * 44).toFixed(1));
+        monoRip.setAttribute('opacity', rp > 0 && rp < 1 ? ((1 - rp) * 0.9).toFixed(2) : '0');
+        monoStale.setAttribute('fill', p > 0.36 ? 'var(--amber-soft)' : 'var(--rose-soft)');
+        monoQ.setAttribute('opacity', '0');
+        monoOut.setAttribute('opacity', '0');
+        monoErr.setAttribute('opacity', '0');
+        monoDot.setAttribute('opacity', '0');
+
+        // Cognitive Core: physical eject of 2025 downward + snap-in of 2026 from above + contact-pin flash
+        const ej = easeOutCubic(clamp01(p / 0.45));
+        const sn = easeOutCubic(clamp01((p - 0.28) / 0.44));
+        c25.setAttribute('transform', 'translate(0,' + (ej * 135).toFixed(1) + ')');
+        c26.setAttribute('transform', 'translate(0,' + (-135 + sn * 135).toFixed(1) + ')');
+        const fl = clamp01((p - 0.68) / 0.30);
+        lock.setAttribute('opacity', p >= 0.68 && p < 0.98 ? ((1 - fl) * 0.95).toFixed(2) : '0');
+        pins.setAttribute('stroke', p >= 0.68 ? 'var(--forest)' : 'var(--line-hi)');
+        ccQ.setAttribute('opacity', '0');
+        ccOut.setAttribute('opacity', '0');
+        ccDot.setAttribute('opacity', '0');
+        ccBus.setAttribute('stroke', 'var(--line-hi)');
+        ccBusOut.setAttribute('stroke', 'var(--line-hi)');
+      } else {
+        // Act 3: Query & Output along exact SVG paths
+        monoUpd.setAttribute('opacity', '0');
+        monoRip.setAttribute('opacity', '0');
+        monoStale.setAttribute('fill', 'var(--rose-soft)');
+        monoQ.setAttribute('opacity', clamp01(p / 0.14).toFixed(2));
+        monoErr.setAttribute('opacity', clamp01(p / 0.2).toFixed(2));
+        const mq = clamp01((p - 0.08) / 0.52);
+        if (mq > 0 && mq < 1) {
+          const pt = monoErr.getPointAtLength(monoErr.getTotalLength() * mq);
+          monoDot.setAttribute('cx', pt.x.toFixed(1));
+          monoDot.setAttribute('cy', pt.y.toFixed(1));
+          monoDot.setAttribute('opacity', '1');
+        } else {
+          monoDot.setAttribute('opacity', '0');
+        }
+        monoOut.setAttribute('opacity', clamp01((p - 0.56) / 0.18).toFixed(2));
+
+        // Cognitive Core clean bus read
+        c25.setAttribute('transform', 'translate(0, 135)');
+        c26.setAttribute('transform', 'translate(0, 0)');
+        lock.setAttribute('opacity', '0');
+        pins.setAttribute('stroke', 'var(--forest)');
+        ccQ.setAttribute('opacity', clamp01(p / 0.14).toFixed(2));
+        ccBus.setAttribute('stroke', 'var(--forest)');
+        ccBusOut.setAttribute('stroke', p > 0.5 ? 'var(--forest)' : 'var(--line-hi)');
+        const cq = clamp01((p - 0.08) / 0.48);
+        if (cq > 0 && cq < 1) {
+          const len = ccBus.getTotalLength();
+          const pt = ccBus.getPointAtLength(len * cq);
+          ccDot.setAttribute('cx', pt.x.toFixed(1));
+          ccDot.setAttribute('cy', pt.y.toFixed(1));
+          ccDot.setAttribute('opacity', '1');
+        } else {
+          ccDot.setAttribute('opacity', '0');
+        }
+        ccOut.setAttribute('opacity', clamp01((p - 0.52) / 0.18).toFixed(2));
+      }
+    }
+
+    function stageLoop(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(100, ts - lastTs);
+      lastTs = ts;
+      if (stagePlaying) {
+        stageElapsed += dt;
+        renderStage(stageElapsed);
+      }
+      requestAnimationFrame(stageLoop);
+    }
+
+    function jumpPhase(idx) {
+      stageElapsed = idx * PHASE_DUR + (idx === 2 ? PHASE_DUR * 0.78 : idx === 1 ? PHASE_DUR * 0.76 : 400);
+      renderStage(stageElapsed);
+    }
+
+    function togglePlay() {
+      stagePlaying = !stagePlaying;
+      document.getElementById('playToggle').innerHTML = stagePlaying ? '&#x275A;&#x275A; Pause' : '&#x25B6; Play';
+    }
+
+    if (REDUCED) {
+      document.getElementById('playToggle').innerHTML = '&#x25B6; Play';
+    }
+    renderStage(stageElapsed);
+    requestAnimationFrame(stageLoop);
+
+    /* ================================================================
+       2. Exact-Bezier 60fps Comet-Trail 3-Way Recorded Query Tracer
+       ================================================================ */
+    let activeBay = '2025';
+    let activeQuery = 'policy';
+    let cometRaf = null;
+
+    const TRACE_DATA = {
+      policy: {
+        q: 'What is the security breach notification window?',
+        route: 'MOUNT_KV_SHARDS',
+        cls: 'mount',
+        pathId: 'pathMount',
+        nodeId: 'nodeMount',
+        targetRect: { x: 575, y: 90, w: 365, h: 70 },
+        ans: { '2025': '"72 hours"', '2026': '"24 hours"' },
+        router: { '2025': '0.144 ms', '2026': '0.028 ms' },
+        meta: {
+          '2025': 'fetch: 10.25 ms · TTFT: 36.17 ms · router: 0.144 ms',
+          '2026': 'fetch: 0.01 ms · TTFT: 35.08 ms · router: 0.028 ms'
+        },
+        color: 'var(--forest)'
+      },
+      math: {
+        q: 'What is 17 * 24?',
+        route: 'BYPASS_REASONING',
+        cls: 'bypass',
+        pathId: 'pathBypass',
+        nodeId: 'nodeBypass',
+        targetRect: { x: 575, y: 16, w: 365, h: 60 },
+        ans: { '2025': '"408"', '2026': '"408"' },
+        router: { '2025': '0.011 ms', '2026': '0.011 ms' },
+        meta: {
+          '2025': 'fetch: 0.00 ms · TTFT: 30.64 ms · router: 0.011 ms',
+          '2026': 'fetch: 0.00 ms · TTFT: 30.64 ms · router: 0.011 ms'
+        },
+        color: 'var(--accent)'
+      },
+      miss: {
+        q: 'Who won the 2030 corporate bowling tournament?',
+        route: 'STRICT_ABSTAIN',
+        cls: 'abstain',
+        pathId: 'pathAbstain',
+        nodeId: 'nodeAbstain',
+        targetRect: { x: 575, y: 174, w: 365, h: 60 },
+        ans: { '2025': '"Insufficient evidence to answer."', '2026': '"Insufficient evidence to answer."' },
+        router: { '2025': '0.130 ms', '2026': '0.112 ms' },
+        meta: {
+          '2025': 'fetch: 0.00 ms · TTFT: 0.00 ms · router: 0.130 ms',
+          '2026': 'fetch: 0.00 ms · TTFT: 0.00 ms · router: 0.112 ms'
+        },
+        color: 'var(--amber)'
+      }
+    };
+
+    function pulseRect(el, color, base) {
+      if (REDUCED) return;
+      const start = performance.now();
+      const dur = 480;
+      function frame(now) {
+        const t = clamp01((now - start) / dur);
+        const pad = easeOutCubic(t) * 10;
+        el.setAttribute('stroke', color);
+        el.setAttribute('x', (base.x - pad).toFixed(1));
+        el.setAttribute('y', (base.y - pad).toFixed(1));
+        el.setAttribute('width', (base.w + pad * 2).toFixed(1));
+        el.setAttribute('height', (base.h + pad * 2).toFixed(1));
+        el.setAttribute('opacity', ((1 - t) * 0.85).toFixed(2));
+        if (t < 1) requestAnimationFrame(frame);
+        else el.setAttribute('opacity', '0');
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function runExactComet(pathId, color, targetRect) {
+      if (cometRaf) cancelAnimationFrame(cometRaf);
+      const grp = document.getElementById('cometGroup');
+      if (REDUCED) { grp.setAttribute('opacity', '0'); return; }
+
+      const pIn = document.getElementById('pathIn');
+      const pOut = document.getElementById(pathId);
+      const lenIn = pIn.getTotalLength();
+      const lenOut = pOut.getTotalLength();
+      const total = lenIn + lenOut;
+      const dots = [0, 1, 2, 3, 4, 5].map(i => document.getElementById('ct' + i));
+      dots.forEach(d => d.setAttribute('fill', color));
+      grp.setAttribute('opacity', '1');
+
+      let routerPulsed = false;
+      let targetPulsed = false;
+      const start = performance.now();
+      const dur = 920;
+
+      function sample(dist) {
+        const clamped = Math.max(0, Math.min(total, dist));
+        if (clamped <= lenIn) return pIn.getPointAtLength(clamped);
+        return pOut.getPointAtLength(clamped - lenIn);
+      }
+
+      function step(now) {
+        const t = clamp01((now - start) / dur);
+        const headDist = total * t;
+        for (let i = 0; i < dots.length; i++) {
+          const pt = sample(headDist - i * 10);
+          dots[i].setAttribute('cx', pt.x.toFixed(1));
+          dots[i].setAttribute('cy', pt.y.toFixed(1));
+        }
+        if (!routerPulsed && headDist >= lenIn) {
+          routerPulsed = true;
+          pulseRect(document.getElementById('routerRipple'), color, { x: 265, y: 82, w: 180, h: 86 });
+        }
+        if (!targetPulsed && t >= 0.96) {
+          targetPulsed = true;
+          pulseRect(document.getElementById('targetRipple'), color, targetRect);
+        }
+        if (t < 1) {
+          cometRaf = requestAnimationFrame(step);
+        } else {
+          setTimeout(() => grp.setAttribute('opacity', '0'), 140);
+        }
+      }
+      cometRaf = requestAnimationFrame(step);
+    }
+
+    function updateTracer() {
+      const d = TRACE_DATA[activeQuery];
+      document.getElementById('pathBypass').className.baseVal = 'lane' + (d.cls === 'bypass' ? ' lit-bypass' : '');
+      document.getElementById('pathMount').className.baseVal = 'lane' + (d.cls === 'mount' ? ' lit-mount' : '');
+      document.getElementById('pathAbstain').className.baseVal = 'lane' + (d.cls === 'abstain' ? ' lit-abstain' : '');
+      document.getElementById('pathIn').className.baseVal = 'lane lit-' + d.cls;
+
+      ['nodeBypass', 'nodeMount', 'nodeAbstain'].forEach(id => {
+        document.getElementById(id).classList.toggle('dim', id !== d.nodeId);
+      });
+
+      document.getElementById('routerSub').textContent = d.router[activeBay];
+      document.getElementById('outQ').textContent = d.q;
+      document.getElementById('outA').textContent = d.ans[activeBay];
+      const badge = document.getElementById('outBadge');
+      badge.textContent = d.route;
+      badge.className = 'out-badge ' + d.cls;
+      document.getElementById('metaRight').textContent = d.meta[activeBay];
+      runExactComet(d.pathId, d.color, d.targetRect);
+    }
+
+    function swapBay(ver) {
+      if (ver === activeBay) return;
+      activeBay = ver;
+      document.getElementById('bay-2025').classList.toggle('active', ver === '2025');
+      document.getElementById('bay-2026').classList.toggle('active', ver === '2026');
+      const vis = document.getElementById('bayVisual');
+      vis.style.opacity = '0';
+      vis.style.transform = 'translateY(36px)';
+      setTimeout(() => {
+        document.getElementById('bayTitle').textContent =
+          ver === '2025' ? 'security_policy_2025.kvcart' : 'security_policy_2026.kvcart';
+        document.getElementById('baySub').textContent =
+          ver === '2025' ? '18.0 MB resident · evictions: 0' : '18.0 MB resident · evictions: 1';
+        vis.style.transform = 'translateY(-36px)';
+        requestAnimationFrame(() => {
+          vis.style.opacity = '1';
+          vis.style.transform = 'translateY(0)';
+        });
+        updateTracer();
+      }, 210);
+    }
+
+    function traceQuery(qKey) {
+      activeQuery = qKey;
+      ['policy', 'math', 'miss'].forEach(k => {
+        document.getElementById('qb-' + k).classList.toggle('active', k === qKey);
+      });
+      updateTracer();
+    }
+
+    /* ================================================================
+       3. Scaling Explorer + Visual Disk-to-RAM Shard Matrix
+       ================================================================ */
+    const SCALES = {
+      30: {
+        modLabel: '93.3%–100.0%', modW: 96.7, monoLabel: '73.3%', monoW: 73.3,
+        ramLabel: '28–36 MB', ramW: 35, shards: '3 shards', count: 3, hot: 1,
+        fetch: '1.1–1.4 ms', leak: '0.0% / 0.0%'
+      },
+      100: {
+        modLabel: '95.0%–97.5%', modW: 96.3, monoLabel: '3.3%', monoW: 3.3,
+        ramLabel: '28–36 MB', ramW: 35, shards: '10 shards', count: 10, hot: 3,
+        fetch: '2.2–3.1 ms', leak: '0.0% / 0.0%'
+      },
+      300: {
+        modLabel: '97.5%–100.0%', modW: 98.8, monoLabel: '3.3%', monoW: 3.3,
+        ramLabel: '28–36 MB', ramW: 35, shards: '30 shards', count: 30, hot: 11,
+        fetch: '11.5–18.1 ms', leak: '0.0% / 0.0–3.3%'
+      },
+      1000: {
+        modLabel: '97.5%–100.0%', modW: 98.8, monoLabel: '3.3% (by N=300)', monoW: 3.3,
+        ramLabel: '28–36 MB', ramW: 35, shards: '100 shards', count: 100, hot: 37,
+        fetch: '15.5–22.4 ms', leak: '0.0% / 0.0%'
+      }
+    };
+
+    function renderShardGrid(count, hotIdx) {
+      const grid = document.getElementById('shardGrid');
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'shard-tile' + (i === hotIdx ? ' hot' : '');
+        frag.appendChild(el);
+      }
+      grid.innerHTML = '';
+      grid.appendChild(frag);
+    }
+
+    function selectScale(n) {
+      const s = SCALES[n];
+      [30, 100, 300, 1000].forEach(k => {
+        document.getElementById('sc-' + k).classList.toggle('active', k === n);
+      });
+      document.getElementById('scModVal').textContent = s.modLabel;
+      document.getElementById('scModBar').style.width = s.modW + '%';
+      document.getElementById('scMonoVal').textContent = s.monoLabel;
+      document.getElementById('scMonoBar').style.width = s.monoW + '%';
+      document.getElementById('scRamVal').textContent = s.ramLabel;
+      document.getElementById('scRamBar').style.width = s.ramW + '%';
+      document.getElementById('scShards').textContent = s.shards;
+      document.getElementById('pagerDisk').textContent = s.shards;
+      document.getElementById('scFetch').textContent = s.fetch;
+      document.getElementById('scLeak').textContent = s.leak;
+      renderShardGrid(s.count, s.hot);
+    }
+
+    /* Quickstart tabs */
+    const QS = {
+      ollama: {
+        display:
+          '<span class="c"># Pull CogCore-1.2 (2.08 GiB Q4_K_M) and unpruned Qwen3-4B locally</span>\n' +
+          'ollama pull hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M\n' +
+          'ollama pull qwen3:4b\n\n' +
+          '<span class="c"># Run the side-by-side strict-RAG + FAE faithfulness diff</span>\n' +
+          'pip install git+https://github.com/cogcore-org/cognitive-core.git\n' +
+          'cogcore diff',
+        copy:
+          'ollama pull hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M\n' +
+          'ollama pull qwen3:4b\n' +
+          'pip install git+https://github.com/cogcore-org/cognitive-core.git\n' +
+          'cogcore diff',
+        note: 'To chat interactively afterward, run: ollama run hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M. cogcore diff disables/strips <think> traces and compares both models on contradictory RAG, counterfactual overrides, and evidence-ablated fact verification.'
+      },
+      cli: {
+        display:
+          '<span class="c"># Pure Python 3.10+ install (zero PyTorch required for .cartridge / CLI / MCP)</span>\n' +
+          'pip install git+https://github.com/cogcore-org/cognitive-core.git\n\n' +
+          '<span class="c"># Pack a local folder into a swappable .cartridge and query it</span>\n' +
+          'cogcore pack ./docs -o workspace.cartridge\n' +
+          'cogcore query workspace.cartridge "breach notification window"\n\n' +
+          '<span class="c"># Expose the cartridge over MCP (stdio) for desktop agents</span>\n' +
+          'cogcore mcp --cartridge workspace.cartridge',
+        copy:
+          'pip install git+https://github.com/cogcore-org/cognitive-core.git\n' +
+          'cogcore pack ./docs -o workspace.cartridge\n' +
+          'cogcore query workspace.cartridge "breach notification window"',
+        note: 'Core CLI, SQLite FTS5 .cartridge stores, OpenAI proxy, and MCP server use only Python stdlib (Python 3.10+). For the .kvcart research preview, install cogcore[kv].'
+      }
+    };
+    let activeQs = 'ollama';
+
+    function showQs(key) {
+      activeQs = key;
+      document.getElementById('qs-cli').classList.toggle('active', key === 'cli');
+      document.getElementById('qs-ollama').classList.toggle('active', key === 'ollama');
+      document.getElementById('qsCode').innerHTML = QS[key].display;
+      document.getElementById('qsNote').textContent = QS[key].note;
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }
+
+    function copyQs() {
+      const text = QS[activeQs].copy;
+      const btn = document.getElementById('copyBtn');
+      const done = () => {
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    }
+
+    /* Scroll reveal + scroll-triggered benchmark bars */
+    function fillBenchBars() {
+      document.querySelectorAll('#benchPanel [data-w]').forEach(el => {
+        el.style.width = el.getAttribute('data-w');
+      });
+    }
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !REDUCED) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            if (e.target.id === 'scaling') fillBenchBars();
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      reveals.forEach(el => io.observe(el));
+    } else {
+      reveals.forEach(el => el.classList.add('in'));
+      fillBenchBars();
+    }
+
+    /* Init */
+    updateTracer();
+    selectScale(1000);
+    showQs('ollama');
+  </script>
+</body>
+</html>

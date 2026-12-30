@@ -7,7 +7,7 @@ Source repository for **[cogcore-org.github.io](https://cogcore-org.github.io)**
 - **Live Website:** https://cogcore-org.github.io
 - **Main Code & Runtime Repository:** https://github.com/cogcore-org/cognitive-core
 - **Project Roadmap:** https://github.com/cogcore-org/cognitive-core/blob/main/ROADMAP.md
-- **Latest Technical Report (v1.2 PDF):** https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf
+- **Latest Technical Report (v2.0 PDF):** https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf
 - **Open-Weight Model Zoo (`4` Apache-2.0 Models):** https://huggingface.co/cogcore
 
 ## Contents

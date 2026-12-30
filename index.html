@@ -1501,7 +1501,7 @@
             <div>
               <div class="model-tier">.kvcart INT4 Core &middot; v2.0</div>
               <div class="model-name">CogCore 2.0 &middot; 3.5B</div>
-              <p class="model-desc">3.88x INT4 .kvcart compression, 7.97&ndash;11.43x TTFT (4K&ndash;8K), 75% LRU hit rate, 99.5% no-context abstention, 100% gated conflict fix, and 2.09 GiB Q4_K_M GGUF.</p>
+              <p class="model-desc">3.60B (-10.56% params vs. Qwen3-4B), 3.88x INT4 .kvcart compression, 7.97&ndash;11.43x TTFT (4K&ndash;8K), 75% LRU hit rate, 99.5% no-context abstention, 90%/97.5% API (100% exp. gated) conflict fix, and 2.09 GiB Q4_K_M GGUF.</p>
             </div>
             <div class="model-foot"><span>2.09 GiB GGUF &middot; Probes</span><span>&#x2192;</span></div>
           </a>
@@ -1549,7 +1549,7 @@
           <div class="fmt-card">
             <div class="fmt-head">
               <code>.kvcart</code>
-              <span class="fmt-pill ready">v2.0 Ready</span>
+              <span class="fmt-pill preview">v2.0 Experimental</span>
             </div>
             <p>Nibble-packed INT4 KV shards (3.88&times; smaller, 7.97&ndash;11.43&times; TTFT at 4K&ndash;8K, 75% LRU hit rate) with Selective Joint Re-Prefill. Requires <code>cogcore[kv]</code>.</p>
           </div>
@@ -1658,6 +1658,7 @@
         <a href="https://github.com/cogcore-org/cognitive-core">GitHub</a>
         <a href="https://huggingface.co/cogcore">HuggingFace</a>
         <a href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf">Technical Report</a>
+        <a href="https://github.com/cogcore-org/cognitive-core/blob/main/benchmarks/ERRATA.md">Errata</a>
         <a href="https://github.com/cogcore-org/cognitive-core/tree/main/examples">Examples</a>
       </div>
     </div>

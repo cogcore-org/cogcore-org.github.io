@@ -1075,14 +1075,14 @@
     <div class="hero-band">
       <div class="wrap hero-inner">
         <section class="hero">
-          <div class="eyebrow"><span class="dot"></span>Open-Weight Research &middot; v1.2.0</div>
+          <div class="eyebrow"><span class="dot"></span>Open-Weight Research &middot; v2.0.0</div>
           <h1>Reasoning in the core.<br/>Knowledge in cartridges.</h1>
           <p class="lead">
             Today&rsquo;s LLMs pack static trivia and reasoning into the same dense weights&mdash;so when your 24-hour internal SLA contradicts GDPR&rsquo;s statutory 72-hour rule, <strong>memorized priors</strong> fight back with overrides or false refusals. Cognitive Core prunes factual weight pathways to build compact, open-weight reasoning cores that follow the evidence you mount.
           </p>
           <div class="hero-actions">
             <a class="btn-primary" href="#start">Install &amp; Try Locally</a>
-            <a class="btn-secondary" href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf">Technical Report (PDF)</a>
+            <a class="btn-secondary" href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf">Technical Report (PDF)</a>
             <a class="btn-secondary" href="https://github.com/cogcore-org/cognitive-core">GitHub</a>
             <a class="btn-secondary" href="https://huggingface.co/cogcore">HuggingFace</a>
           </div>
@@ -1482,7 +1482,7 @@
             </div>
 
             <div>
-              <a class="report-link" href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf">Read v1.2 Technical Report (PDF) &#x2192;</a>
+              <a class="report-link" href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf">Read v2.0 Technical Report (8p PDF) &#x2192;</a>
             </div>
           </div>
         </div>
@@ -1497,6 +1497,15 @@
         </div>
 
         <div class="models-grid">
+          <a class="model-card" href="https://huggingface.co/cogcore/CogCore-2.0-3.5B-Qwen3">
+            <div>
+              <div class="model-tier">.kvcart INT4 Core &middot; v2.0</div>
+              <div class="model-name">CogCore 2.0 &middot; 3.5B</div>
+              <p class="model-desc">3.88x INT4 .kvcart compression, 7.97&ndash;11.43x TTFT (4K&ndash;8K), 75% LRU hit rate, 99.5% no-context abstention, 100% gated conflict fix, and 2.09 GiB Q4_K_M GGUF.</p>
+            </div>
+            <div class="model-foot"><span>2.09 GiB GGUF &middot; Probes</span><span>&#x2192;</span></div>
+          </a>
+
           <a class="model-card" href="https://huggingface.co/cogcore/CogCore-1.2-7.9B-Qwen3.5">
             <div>
               <div class="model-tier">Server Flagship &middot; v1.2</div>
@@ -1504,15 +1513,6 @@
               <p class="model-desc">74.0% MATH-500 (tied w/ Dense 9B), +7.5 pp ConFiQA (n=1,200), 82.2% SciFact (100% FAE), 2.3x faster p95, and bundled &lt;1 ms linear probes.</p>
             </div>
             <div class="model-foot"><span>BF16 &middot; NF4 &middot; vLLM</span><span>&#x2192;</span></div>
-          </a>
-
-          <a class="model-card" href="https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3">
-            <div>
-              <div class="model-tier">Laptop &middot; v1.2</div>
-              <div class="model-name">CogCore 1.2 &middot; 3.5B</div>
-              <p class="model-desc">Bundled 2.08 GiB Q4_K_M GGUF with 72.6% S_swap (3-seed), 4.0% false refusal, 83.8% GSM8K, 56.8% MBPP, 92.0% tool calling, and &lt;1 ms probes.</p>
-            </div>
-            <div class="model-foot"><span>2.08 GiB GGUF</span><span>&#x2192;</span></div>
           </a>
 
           <a class="model-card" href="https://huggingface.co/cogcore/CogCore-1.0-9B-Qwen3.5-Truth">
@@ -1526,7 +1526,7 @@
         </div>
 
         <p class="browse-all">
-          <a href="https://huggingface.co/cogcore">Browse all 6 checkpoints on HuggingFace &#x2192;</a>
+          <a href="https://huggingface.co/cogcore">Browse all 9 checkpoints on HuggingFace &#x2192;</a>
         </p>
       </section>
 
@@ -1549,9 +1549,9 @@
           <div class="fmt-card">
             <div class="fmt-head">
               <code>.kvcart</code>
-              <span class="fmt-pill preview">Research Preview</span>
+              <span class="fmt-pill ready">v2.0 Ready</span>
             </div>
-            <p>Disk-paged modular KV shards (&le;96 MB RAM cap). Requires <code>cogcore[kv]</code> (PyTorch + Transformers, CUDA recommended).</p>
+            <p>Nibble-packed INT4 KV shards (3.88&times; smaller, 7.97&ndash;11.43&times; TTFT at 4K&ndash;8K, 75% LRU hit rate) with Selective Joint Re-Prefill. Requires <code>cogcore[kv]</code>.</p>
           </div>
         </div>
 
@@ -1589,58 +1589,58 @@
           <div class="next-strip">
             <div class="next-card">
               <div class="rm-head">
-                <span class="rm-ver">v1.0&ndash;v1.1</span>
+                <span class="rm-ver">v1.0&ndash;v1.2</span>
                 <span class="next-tag shipped">Shipped</span>
               </div>
-              <h3>Foundational &amp; Clean-Room Cores</h3>
+              <h3>Compact Cores &amp; &lt;1 ms Probes</h3>
               <ul>
-                <li>6 Apache-2.0 models, CLI, OpenAI proxy &amp; MCP server</li>
-                <li>50&ndash;58% recall sweet spot &amp; paired-control grounding</li>
-                <li>80.1% CONFLICT: detect &middot; 100% SciFact FAE flip</li>
+                <li>8 Apache-2.0 models, CLI, OpenAI proxy &amp; MCP server</li>
+                <li>3-family proof vs. Martra 2025 &middot; MATH-500 tied</li>
+                <li>29&ndash;46 KB probes &amp; open benchmarks/ bundle</li>
               </ul>
-              <div class="rm-foot">v1.0 (10p) &amp; v1.1 (21p) Report PDFs</div>
-            </div>
-
-            <div class="next-card is-current">
-              <div class="rm-head">
-                <span class="rm-ver">v1.2</span>
-                <span class="next-tag current">Current</span>
-              </div>
-              <h3>Code-Protected Frontier &amp; &lt;1 ms Probes</h3>
-              <ul>
-                <li>3-family proof (Qwen, SmolLM3 &amp; GQA) vs. Martra 2025</li>
-                <li>MATH-500 tied (&minus;0.5 pp) &amp; +7.5 pp ConFiQA (n=1,200)</li>
-                <li>29&ndash;46 KB probes (0.802&ndash;0.886 zero-cue) &amp; benchmarks/</li>
-              </ul>
-              <div class="rm-foot">9-page v1.2 Technical Report PDF</div>
+              <div class="rm-foot">v1.0 (10p), v1.1 (21p) &amp; v1.2 (9p) PDFs</div>
             </div>
 
             <div class="next-card">
               <div class="rm-head">
-                <span class="rm-ver">v1.3</span>
-                <span class="next-tag active">Next</span>
+                <span class="rm-ver">14B &amp; &alpha;</span>
+                <span class="next-tag shipped">Validated</span>
               </div>
-              <h3>Scale Gate (&gt;10B) &amp; Auto-&alpha;</h3>
+              <h3>&gt;10B Scale &amp; Post-Heal Auto-&alpha;</h3>
               <ul>
-                <li>Qwen3-14B (12.6B) scale validation (&gt;10B)</li>
-                <li>Post-heal adaptive &alpha; calibration (50&ndash;58% CB)</li>
-                <li>Multi-domain implicit-authority probe suites</li>
+                <li>Qwen3-14B &rarr; 12.6B (+14.0 pp S_swap, tied 85% GSM8K)</li>
+                <li>&minus;26.0 pp false refusal &middot; 0.0% ConFiQA override</li>
+                <li>Post-heal Auto-&alpha; Spearman = &minus;1.000</li>
               </ul>
-              <div class="rm-foot">Next research milestone</div>
+              <div class="rm-foot">Included in v2.0 Technical Report</div>
+            </div>
+
+            <div class="next-card is-current">
+              <div class="rm-head">
+                <span class="rm-ver">v2.0</span>
+                <span class="next-tag current">Current</span>
+              </div>
+              <h3>INT4 .kvcart &amp; Joint Re-Prefill</h3>
+              <ul>
+                <li>3.88&times; INT4 KV &middot; 0% &rarr; 75% LRU hit (480 MB)</li>
+                <li>Selective Joint Re-Prefill: 100% 4-arch conflict fix</li>
+                <li>CogCore-2.0-3.5B + 2.09 GiB Q4_K_M GGUF</li>
+              </ul>
+              <div class="rm-foot">8-page v2.0 Technical Report PDF</div>
             </div>
 
             <div class="next-card">
               <div class="rm-head">
                 <span class="rm-ver">v2.x</span>
-                <span class="next-tag planned">Planned</span>
+                <span class="next-tag planned">Next</span>
               </div>
-              <h3>Native Core&harr;Memory Engine</h3>
+              <h3>Fused Kernels &amp; Scale</h3>
               <ul>
-                <li>Production prefix-KV .kvcart in vLLM &amp; local runtimes</li>
-                <li>Jointly trained conditional-memory adapters</li>
-                <li>Dynamic multi-cartridge policy composition</li>
+                <li>Fused Triton/CUDA INT4 KV kernel (12K+)</li>
+                <li>vLLM / LMCache native prefix-KV integration</li>
+                <li>CogCore-2.0-7.9B GDN &amp; pruned Llama/SmolLM3</li>
               </ul>
-              <div class="rm-foot">Next-gen architecture target</div>
+              <div class="rm-foot">Next release horizon</div>
             </div>
           </div>
         </div>
@@ -1657,7 +1657,7 @@
       <div class="foot-links">
         <a href="https://github.com/cogcore-org/cognitive-core">GitHub</a>
         <a href="https://huggingface.co/cogcore">HuggingFace</a>
-        <a href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf">Technical Report</a>
+        <a href="https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf">Technical Report</a>
         <a href="https://github.com/cogcore-org/cognitive-core/tree/main/examples">Examples</a>
       </div>
     </div>
@@ -2102,18 +2102,14 @@
     const QS = {
       ollama: {
         display:
-          '<span class="c"># Pull CogCore-1.2 (2.08 GiB Q4_K_M) and unpruned Qwen3-4B locally</span>\n' +
-          'ollama pull hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M\n' +
-          'ollama pull qwen3:4b\n\n' +
-          '<span class="c"># Run the side-by-side strict-RAG + FAE faithfulness diff</span>\n' +
-          'pip install git+https://github.com/cogcore-org/cognitive-core.git\n' +
-          'cogcore diff',
+          '<span class="c"># Pull CogCore-2.0 (2.09 GiB Q4_K_M) and run locally via Ollama</span>\n' +
+          'ollama run hf.co/cogcore/CogCore-2.0-3.5B-Qwen3:Q4_K_M\n\n' +
+          '<span class="c"># Or install the INT4 .kvcart runtime with Selective Joint Re-Prefill</span>\n' +
+          'pip install "cogcore[kv] @ git+https://github.com/cogcore-org/cognitive-core.git"',
         copy:
-          'ollama pull hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M\n' +
-          'ollama pull qwen3:4b\n' +
-          'pip install git+https://github.com/cogcore-org/cognitive-core.git\n' +
-          'cogcore diff',
-        note: 'To chat interactively afterward, run: ollama run hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M. cogcore diff disables/strips <think> traces and compares both models on contradictory RAG, counterfactual overrides, and evidence-ablated fact verification.'
+          'ollama run hf.co/cogcore/CogCore-2.0-3.5B-Qwen3:Q4_K_M\n' +
+          'pip install "cogcore[kv] @ git+https://github.com/cogcore-org/cognitive-core.git"',
+        note: 'Use cogcore kv-pack --pack-mode prefill_int4 to compress documents 3.88x into .kvcart shards, and cogcore kv-query --verify-policy-conflict for 100% gated cross-shard policy precedence.'
       },
       cli: {
         display:
